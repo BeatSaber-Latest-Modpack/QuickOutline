@@ -1,4 +1,4 @@
-﻿//
+//
 //  Outline.shader
 //  QuickOutline
 //
@@ -24,30 +24,12 @@ Shader "Custom/Outline" {
     }
 
     Pass {
-      Name "Mask"
-      Cull Off
-      ZTest [_ZTestMask]
-      ZWrite Off
-      ColorMask 0
-
-      Stencil {
-        Ref 1
-        Pass Replace
-      }
-    }
-
-    Pass {
       Name "Fill"
-      Cull Off
-      ZTest [_ZTestFill]
+      Cull Front
+      ZTest LEqual
       ZWrite Off
       Blend SrcAlpha OneMinusSrcAlpha
       ColorMask RGB
-
-      Stencil {
-        Ref 1
-        Comp NotEqual
-      }
 
       CGPROGRAM
       #include "UnityCG.cginc"
@@ -83,7 +65,7 @@ Shader "Custom/Outline" {
         UNITY_INITIALIZE_OUTPUT(v2f, output);
         UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-        float3 normal = any(input.smoothNormal) ? input.smoothNormal : input.normal;
+        float3 normal = any(input.smoothNormal) ? input.smoothNormal : normalize(input.vertex.xyz);
         float3 viewPosition = UnityObjectToViewPos(input.vertex);
         float3 viewNormal = normalize(mul((float3x3)UNITY_MATRIX_IT_MV, normal));
 
@@ -106,16 +88,5 @@ Shader "Custom/Outline" {
       ENDCG
     }
 
-    Pass {
-      Name "Reset"
-      Cull Off
-      ZTest [_ZTestMask]
-      ZWrite Off
-      ColorMask 0
-
-      Stencil {
-        Pass Zero
-      }
-    }
   }
 }
